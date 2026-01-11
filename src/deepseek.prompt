@@ -1,0 +1,61 @@
+
+GOAL:
+Implement a strict DeepSeek → Canonical JSON adapter using the existing canonical layer.
+
+WHAT EXISTS (DO NOT REIMPLEMENT):
+- CanonicalQuery type
+- canonicalize()
+- validateCanonicalQuery()
+- hashCanonicalQuery()
+- JSON Schema validator (draft-07)
+
+WHAT TO BUILD:
+1. buildDeepSeekCanonicalPrompt(userQuestion: string, schemaSummary: string): string
+   - Prompt MUST:
+     - Instruct model to output ONLY valid JSON
+     - Match CanonicalQuery schema exactly
+     - Disallow explanations, comments, markdown, or extra keys
+     - Use explicit rejection rules
+
+2. generateCanonicalFromNL(params):
+   {
+     question: string
+     schemaSummary: string
+     callLLM: (prompt: string) => Promise<string>
+     maxRetries?: number (default 3)
+   }
+
+   Behavior:
+   - Call buildDeepSeekCanonicalPrompt
+   - Invoke callLLM()
+   - Parse JSON safely
+   - Validate using validateCanonicalQuery()
+   - On failure:
+       - Capture validation / parsing error
+       - Retry with a corrective system message
+   - After max retries:
+       - Throw a typed error with failure reason
+
+3. Error handling rules:
+   - Invalid JSON → retry
+   - Schema validation failure → retry
+   - Missing required fields → retry
+   - Extra fields → retry
+
+4. Output:
+   - Return CanonicalQuery on success
+   - Never return partial results
+
+CONSTRAINTS:
+- No SQL generation here
+- No heuristics
+- No silent coercion
+- Deterministic behavior only
+
+STYLE:
+- Small pure functions
+- Explicit error types
+- Defensive parsing
+
+IMPLEMENT NOW.
+/

@@ -1,0 +1,8 @@
+const { parseSqlToCanonical } = require('../sqlToCanonical');
+const { UnsupportedFeatureError } = require('../../errors');
+
+describe('parseSqlToCanonical - invalid queries', () => {
+  it('Function outside allowlist', () => {
+    expect(() => parseSqlToCanonical('SELECT now() FROM users')).toThrow(UnsupportedFeatureError);
+  });
+});
