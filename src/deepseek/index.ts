@@ -1,0 +1,9 @@
+/**
+ * Public exports for DeepSeek adapter
+ */
+
+export { buildDeepSeekCanonicalPrompt } from './prompt';
+export { generateCanonicalFromNL } from './generator';
+export { safeParseJSON } from './parser';
+export { buildCorrectivePrompt } from './corrective';
+export { DeepSeekAdapterError, type GenerateCanonicalParams } from './types';
