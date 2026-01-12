@@ -342,20 +342,20 @@ describe('Canonical Layer', () => {
   });
 
   describe('hashCanonicalQuery', () => {
-    it('should produce stable hashes for identical queries', () => {
+    it('should produce stable hashes for identical queries', async () => {
       const query = {
         select: [{ expr: 'name', alias: null }],
         from: { table: 'users', alias: null }
       };
       
-      const hash1 = hashCanonicalQuery(query);
-      const hash2 = hashCanonicalQuery(query);
+      const hash1 = await hashCanonicalQuery(query);
+      const hash2 = await hashCanonicalQuery(query);
       
       expect(hash1).toBe(hash2);
       expect(hash1).toMatch(/^[a-f0-9]{64}$/); // SHA-256 hex
     });
 
-    it('should produce same hash for differently formatted identical queries', () => {
+    it('should produce same hash for differently formatted identical queries', async () => {
       const query1 = {
         select: [{ expr: 'USERS.NAME', alias: 'N' }],
         from: { table: 'USERS', alias: null }
@@ -366,13 +366,13 @@ describe('Canonical Layer', () => {
         from: { table: 'users', alias: null }
       };
       
-      const hash1 = hashCanonicalQuery(query1);
-      const hash2 = hashCanonicalQuery(query2);
+      const hash1 = await hashCanonicalQuery(query1);
+      const hash2 = await hashCanonicalQuery(query2);
       
       expect(hash1).toBe(hash2);
     });
 
-    it('should produce same hash for queries with reordered WHERE conditions', () => {
+    it('should produce same hash for queries with reordered WHERE conditions', async() => {
       const query1 = {
         select: [{ expr: 'name', alias: null }],
         from: { table: 'users', alias: null },
@@ -391,13 +391,13 @@ describe('Canonical Layer', () => {
         ]
       };
       
-      const hash1 = hashCanonicalQuery(query1);
-      const hash2 = hashCanonicalQuery(query2);
+      const hash1 = await hashCanonicalQuery(query1);
+      const hash2 = await hashCanonicalQuery(query2);
       
       expect(hash1).toBe(hash2);
     });
 
-    it('should produce same hash for queries with reordered GROUP BY', () => {
+    it('should produce same hash for queries with reordered GROUP BY', async () => {
       const query1 = {
         select: [{ expr: 'count(*)', alias: 'cnt' }],
         from: { table: 'orders', alias: null },
@@ -410,13 +410,13 @@ describe('Canonical Layer', () => {
         group_by: ['city', 'region', 'country']
       };
       
-      const hash1 = hashCanonicalQuery(query1);
-      const hash2 = hashCanonicalQuery(query2);
+      const hash1 = await hashCanonicalQuery(query1);
+      const hash2 = await hashCanonicalQuery(query2);
       
       expect(hash1).toBe(hash2);
     });
 
-    it('should produce different hashes for semantically different queries', () => {
+    it('should produce different hashes for semantically different queries', async () => {
       const query1 = {
         select: [{ expr: 'name', alias: null }],
         from: { table: 'users', alias: null }
@@ -427,13 +427,13 @@ describe('Canonical Layer', () => {
         from: { table: 'users', alias: null }
       };
       
-      const hash1 = hashCanonicalQuery(query1);
-      const hash2 = hashCanonicalQuery(query2);
+      const hash1 = await hashCanonicalQuery(query1);
+      const hash2 = await hashCanonicalQuery(query2);
       
       expect(hash1).not.toBe(hash2);
     });
 
-    it('should produce different hashes for different operators', () => {
+    it('should produce different hashes for different operators', async () => {
       const query1 = {
         select: [{ expr: 'name', alias: null }],
         from: { table: 'users', alias: null },
@@ -446,13 +446,13 @@ describe('Canonical Layer', () => {
         where: [{ left: 'age', op: '<' as const, right: 18 }]
       };
       
-      const hash1 = hashCanonicalQuery(query1);
-      const hash2 = hashCanonicalQuery(query2);
+      const hash1 = await hashCanonicalQuery(query1);
+      const hash2 = await hashCanonicalQuery(query2);
       
       expect(hash1).not.toBe(hash2);
     });
 
-    it('should produce different hashes for different limits', () => {
+    it('should produce different hashes for different limits', async () => {
       const query1 = {
         select: [{ expr: 'name', alias: null }],
         from: { table: 'users', alias: null },
@@ -465,13 +465,13 @@ describe('Canonical Layer', () => {
         limit: 20
       };
       
-      const hash1 = hashCanonicalQuery(query1);
-      const hash2 = hashCanonicalQuery(query2);
+      const hash1 = await hashCanonicalQuery(query1);
+      const hash2 = await hashCanonicalQuery(query2);
       
       expect(hash1).not.toBe(hash2);
     });
 
-    it('should be stable across multiple runs', () => {
+    it('should be stable across multiple runs', async() => {
       const query = {
         select: [
           { expr: 'customers.name', alias: 'customer_name' },
@@ -503,15 +503,15 @@ describe('Canonical Layer', () => {
       
       const hashes = new Set();
       for (let i = 0; i < 10; i++) {
-        hashes.add(hashCanonicalQuery(query));
+        hashes.add(await hashCanonicalQuery(query));
       }
       
-      expect(hashes.size).toBe(1); // All hashes should be identical
+      expect(hashes.size).toStrictEqual(1); // All hashes should be identical
     });
   });
 
   describe('Integration Tests', () => {
-    it('should handle complex query with all features', () => {
+    it('should handle complex query with all features', async () => {
       const complexQuery = {
         select: [
           { expr: 'customers.name', alias: 'customer' },
@@ -562,15 +562,15 @@ describe('Canonical Layer', () => {
       expect(validation.valid).toBe(true);
       
       // Should hash consistently
-      const hash = hashCanonicalQuery(complexQuery);
+      const hash = await hashCanonicalQuery(complexQuery);
       expect(hash).toMatch(/^[a-f0-9]{64}$/);
       
       // Two instances should be equal and produce same hash
-      const hash2 = hashCanonicalQuery(complexQuery);
+      const hash2 = await hashCanonicalQuery(complexQuery);
       expect(hash).toBe(hash2);
     });
 
-    it('should demonstrate that formatting does not affect hash', () => {
+    it('should demonstrate that formatting does not affect hash', async () => {
       // Same query, different casing and spacing implied by different field order
       const query1 = {
         select: [{ expr: 'Users.Name', alias: 'USERNAME' }],
@@ -591,7 +591,7 @@ describe('Canonical Layer', () => {
       };
       
       expect(areStructurallyEqual(query1, query2)).toBe(true);
-      expect(hashCanonicalQuery(query1)).toBe(hashCanonicalQuery(query2));
+      expect(await hashCanonicalQuery(query1)).toBe(await hashCanonicalQuery(query2));
     });
   });
 });

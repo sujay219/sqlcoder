@@ -63,19 +63,10 @@ def _extract_sql(generated_text: str, original_prompt: str) -> str:
     return sql_query
 
 
-def generate_results(full_prompt: str, max_new_tokens: int = 200, temperature: float = 0.1) -> str:
+def generate_results(full_prompt: str, max_new_tokens: int = 800, temperature: float = 0.1) -> str:
     if tokenizer is None or model is None:
         raise RuntimeError(f"DeepSeek model not loaded: {_model_load_error}")
 
-#     full_prompt = (
-#         """You are an expert SQL developer. Generate a SQL query to answer the question.
-
-# Question: {prompt}
-
-# Provide only the SQL query without any explanation:""".format(prompt=prompt)
-#     )
-
-    print("Full prompt:", full_prompt)
     inputs = tokenizer(full_prompt, return_tensors="pt")
     inputs = {k: v.to(device) for k, v in inputs.items()}
 
@@ -129,7 +120,7 @@ def prompt_endpoint(body: PromptRequest):
         raise HTTPException(status_code=400, detail="Prompt must be a non-empty string")
     try:
         result = generate_results(prompt)
-        print("Generated SQL:", result)
+        print("Generated result:", result)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     return {"result": result}

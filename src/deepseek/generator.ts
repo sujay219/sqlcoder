@@ -9,6 +9,17 @@ import { buildCorrectivePrompt } from './corrective';
 import { DeepSeekAdapterError, GenerateCanonicalParams } from './ds_types';
 import { validateCanonicalQuery } from '../validator';
 
+function preprocessCanonicalCandidate(parsed: any): any {
+  if (Array.isArray(parsed?.select)) {
+    parsed.select = parsed.select.map((item: any) =>
+      typeof item === 'string'
+        ? { expr: item, alias: null }
+        : item
+    );
+  }
+  return parsed;
+}
+
 export async function generateCanonicalFromNL(
   params: GenerateCanonicalParams
 ): Promise<CanonicalQuery> {
@@ -26,7 +37,6 @@ export async function generateCanonicalFromNL(
     try {
       // Step 1: Call LLM
       const response = await callLLM(currentPrompt);
-
       // Step 2: Parse JSON safely
       const parseResult = safeParseJSON(response);
       if (!parseResult.success) {
@@ -34,7 +44,7 @@ export async function generateCanonicalFromNL(
         throw new Error(lastError);
       }
 
-      const parsed = parseResult.data;
+      const parsed = preprocessCanonicalCandidate(parseResult.data);
 
       // Step 3: Validate against CanonicalQuery schema
       const validation = validateCanonicalQuery(parsed);

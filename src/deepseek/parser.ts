@@ -8,7 +8,9 @@ export function safeParseJSON(input: string): {
   error?: string;
 } {
   try {
-    const trimmed = input.trim();
+    // if input starts with "json" then trim "json" and any whitespace
+    const input_1 = input.trim();
+    const trimmed = input_1.replace(/^json\s*/i, '').trim();
     
     // Reject markdown code blocks
     if (trimmed.startsWith('```') || trimmed.endsWith('```')) {
@@ -21,12 +23,7 @@ export function safeParseJSON(input: string): {
     // Reject common non-JSON patterns (check before attempting parse)
     if (
       trimmed.startsWith('//') ||
-      trimmed.startsWith('/*') ||
-      trimmed.toLowerCase().includes('explanation') ||
-      trimmed.toLowerCase().includes('note:') ||
-      trimmed.toLowerCase().includes('here is') ||
-      trimmed.toLowerCase().includes('the json') ||
-      trimmed.toLowerCase().includes('result:')
+      trimmed.startsWith('/*')
     ) {
       return {
         success: false,
