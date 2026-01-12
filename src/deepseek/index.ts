@@ -4,11 +4,13 @@
 
 export { buildDeepSeekCanonicalPrompt } from './prompt';
 export {
-	generateCanonicalFromNL,
+	generateCanonicalFromNL
+} from './generator';
+export {
 	fetchSchemaSummary,
 	callDeepSeekLocal,
 	generateCanonicalViaLocalDeepSeek
-} from './generator';
+} from './local';
 export { safeParseJSON } from './parser';
 export { buildCorrectivePrompt } from './corrective';
 export { DeepSeekAdapterError, type GenerateCanonicalParams } from './types';

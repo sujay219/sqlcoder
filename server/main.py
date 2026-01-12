@@ -3,6 +3,7 @@ from pydantic import BaseModel
 import os
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
+from fastapi.middleware.cors import CORSMiddleware
 
 
 # Global model configuration (loaded once at import)
@@ -96,6 +97,16 @@ class PromptRequest(BaseModel):
 
 
 app = FastAPI()
+
+# CORS for local frontend (Vite on 5173)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 @app.get("/schema/summary")
 def schema_summary():
