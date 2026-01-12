@@ -8,7 +8,6 @@ import {
   safeParseJSON,
   DeepSeekAdapterError
 } from '../index';
-import { CanonicalQuery } from '../../index';
 
 describe('buildDeepSeekCanonicalPrompt', () => {
   it('should include user question and schema summary', () => {

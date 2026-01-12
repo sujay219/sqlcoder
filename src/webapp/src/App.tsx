@@ -1,74 +1,9 @@
 import { useEffect, useState } from 'react';
+import { generateCanonicalViaLocalDeepSeek } from '../../deepseek/local';
 
 interface OutputState {
   raw?: string;
   error?: string;
-}
-
-const BASE_URL = 'http://localhost:8000';
-const SCHEMA_SUMMARY_URL = `${BASE_URL}/schema/summary`;
-const PROMPT_URL = `${BASE_URL}/prompt`;
-
-type JsonObject = Record<string, unknown>;
-
-async function parseJsonResponse<T extends JsonObject>(
-  response: Response,
-  context: string
-): Promise<T> {
-  let data: unknown;
-  try {
-    data = await response.json();
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    throw new Error(`${context}: invalid JSON (${message})`);
-  }
-
-  if (data === null || typeof data !== 'object') {
-    throw new Error(`${context}: response is not an object`);
-  }
-
-  return data as T;
-}
-
-async function fetchSchemaSummary(): Promise<string> {
-  const response = await fetch(SCHEMA_SUMMARY_URL);
-  if (!response.ok) {
-    throw new Error(`Schema summary request failed with status ${response.status}`);
-  }
-
-  const data = await parseJsonResponse<{ schema?: unknown }>(
-    response,
-    'Schema summary'
-  );
-
-  if (typeof data.schema !== 'string') {
-    throw new Error('Schema summary response missing schema');
-  }
-
-  return data.schema;
-}
-
-async function callDeepSeekLocal(prompt: string): Promise<string> {
-  const response = await fetch(PROMPT_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt })
-  });
-
-  if (!response.ok) {
-    throw new Error(`DeepSeek prompt request failed with status ${response.status}`);
-  }
-
-  const data = await parseJsonResponse<{ result?: unknown }>(
-    response,
-    'DeepSeek prompt'
-  );
-
-  if (typeof data.result !== 'string') {
-    throw new Error('DeepSeek prompt response missing result');
-  }
-
-  return data.result.trimEnd();
 }
 
 const cardStyle: React.CSSProperties = {
@@ -99,32 +34,17 @@ const pillStyle: React.CSSProperties = {
 };
 
 function App() {
-  const [schema, setSchema] = useState<string>('');
   const [question, setQuestion] = useState<string>('Find employees earning more than 100000');
   const [loading, setLoading] = useState(false);
   const [output, setOutput] = useState<OutputState>({});
-
-  useEffect(() => {
-    let active = true;
-    fetchSchemaSummary()
-      .then((res) => {
-        if (active) setSchema(res);
-      })
-      .catch((err) => {
-        if (active) setOutput({ error: err instanceof Error ? err.message : String(err) });
-      });
-    return () => {
-        active = false;
-    };
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setOutput({});
     try {
-      const raw = await callDeepSeekLocal(question);
-      setOutput({ raw });
+      const canonicalQuery = await generateCanonicalViaLocalDeepSeek({ question });
+      setOutput({ raw: canonicalQuery ? JSON.stringify(canonicalQuery, null, 2) : 'No query generated' });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       setOutput({ error: message });
@@ -132,8 +52,6 @@ function App() {
       setLoading(false);
     }
   };
-
-  const schemaPreview = schema ? `${schema.slice(0, 180)}...` : 'Loading schema...';
 
   return (
     <div style={{ minHeight: '100vh', background: '#0f172a', color: '#e2e8f0' }}>
@@ -147,11 +65,6 @@ function App() {
         </header>
 
         <div style={{ display: 'grid', gap: 20 }}>
-          <div style={cardStyle}>
-            <div style={labelStyle}>Schema preview</div>
-            <div style={{ whiteSpace: 'pre-wrap', color: '#cbd5e1', lineHeight: 1.5 }}>{schemaPreview}</div>
-          </div>
-
           <form onSubmit={handleSubmit} style={cardStyle}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <label style={labelStyle} htmlFor="question">Ask a question</label>

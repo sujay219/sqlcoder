@@ -4,7 +4,6 @@
  * Provides stable SHA-256 hashing for canonical queries.
  */
 
-import { createHash } from 'crypto';
 import { CanonicalQuery } from './types';
 import { canonicalize } from './canonicalize';
 
@@ -31,12 +30,14 @@ function serializeCanonical(query: CanonicalQuery): string {
  * @param query - Query to hash (will be canonicalized)
  * @returns SHA-256 hex digest
  */
-export function hashCanonicalQuery(query: Partial<CanonicalQuery>): string {
+export async function hashCanonicalQuery(query: Partial<CanonicalQuery>): Promise<string> {
   const canonical = canonicalize(query);
   const serialized = serializeCanonical(canonical);
   
-  const hash = createHash('sha256');
-  hash.update(serialized, 'utf8');
+  const encoder = new TextEncoder();
+  const data = encoder.encode(serialized);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
   
-  return hash.digest('hex');
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }

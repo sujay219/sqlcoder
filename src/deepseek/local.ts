@@ -1,4 +1,4 @@
-import { CanonicalQuery } from '../index';
+import type { CanonicalQuery } from '../types';
 import { generateCanonicalFromNL } from './generator';
 
 const BASE_URL = 'http://localhost:8000';

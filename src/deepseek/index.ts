@@ -13,4 +13,4 @@ export {
 } from './local';
 export { safeParseJSON } from './parser';
 export { buildCorrectivePrompt } from './corrective';
-export { DeepSeekAdapterError, type GenerateCanonicalParams } from './types';
+export { DeepSeekAdapterError, type GenerateCanonicalParams } from './ds_types';

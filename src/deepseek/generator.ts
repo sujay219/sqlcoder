@@ -2,11 +2,12 @@
  * Main adapter: converts natural language to CanonicalQuery
  */
 
-import { CanonicalQuery, validateCanonicalQuery } from '../index';
+import { type CanonicalQuery } from '../types';
 import { buildDeepSeekCanonicalPrompt } from './prompt';
 import { safeParseJSON } from './parser';
 import { buildCorrectivePrompt } from './corrective';
-import { DeepSeekAdapterError, GenerateCanonicalParams } from './types';
+import { DeepSeekAdapterError, GenerateCanonicalParams } from './ds_types';
+import { validateCanonicalQuery } from '../validator';
 
 export async function generateCanonicalFromNL(
   params: GenerateCanonicalParams
