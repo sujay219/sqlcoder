@@ -75,6 +75,7 @@ def generate_results(full_prompt: str, max_new_tokens: int = 200, temperature: f
 # Provide only the SQL query without any explanation:""".format(prompt=prompt)
 #     )
 
+    print("Full prompt:", full_prompt)
     inputs = tokenizer(full_prompt, return_tensors="pt")
     inputs = {k: v.to(device) for k, v in inputs.items()}
 
@@ -128,6 +129,7 @@ def prompt_endpoint(body: PromptRequest):
         raise HTTPException(status_code=400, detail="Prompt must be a non-empty string")
     try:
         result = generate_results(prompt)
+        print("Generated SQL:", result)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     return {"result": result}
