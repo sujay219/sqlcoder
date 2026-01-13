@@ -1,8 +1,8 @@
 /**
- * Builds a strict prompt for DeepSeek to generate canonical JSON
+ * Builds a strict prompt for Ai to generate canonical JSON
  */
 
-export function buildDeepSeekCanonicalPrompt(
+export function buildAiCanonicalPrompt(
   userQuestion: string,
   schemaSummary: string
 ): string {
@@ -29,16 +29,13 @@ SCHEMA DEFINITION (STRICT - you MUST match this exactly):
 }
 
 STRICT RULES:
-1. Output ONLY valid JSON - nothing else
-2. NO explanations, comments, or markdown code blocks
-3. NO extra fields beyond those in the schema
-4. NO trailing commas
-5. REQUIRED fields: version, select, from, joins, where, group_by, having, order_by, limit, offset
-6. All identifiers MUST be lowercase
-7. All operators must be from the allowed set
-8. Aliases can be null
-9. If a field is empty, use empty array [] or null as appropriate
-10. Do NOT wrap response in backticks or code blocks
+1. NO explanations, comments, or markdown code blocks
+2. NO extra fields beyond those in the schema
+3. REQUIRED fields: version, select, from, joins, where, group_by, having, order_by, limit, offset
+4. All identifiers MUST be lowercase
+5. All operators must be from the allowed set
+6. Aliases can be null
+7. If a field is empty, use empty array [] or null as appropriate
 
-GENERATE THE JSON NOW:`;
+GENERATE THE JSON`;
 }

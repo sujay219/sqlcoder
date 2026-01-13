@@ -1,0 +1,87 @@
+{
+  "columnToTable": {
+    "aadhaar_id": [
+      "users",
+      "employees"
+    ],
+    "address": [
+      "users"
+    ],
+    "created_at": [
+      "users",
+      "employees"
+    ],
+    "date_of_birth": [
+      "users"
+    ],
+    "date_of_joining": [
+      "employees"
+    ],
+    "department": [
+      "employees"
+    ],
+    "designation": [
+      "employees"
+    ],
+    "email": [
+      "users"
+    ],
+    "employment_type": [
+      "employees"
+    ],
+    "full_name": [
+      "users"
+    ],
+    "gender": [
+      "users"
+    ],
+    "pan": [
+      "users"
+    ],
+    "phone_number": [
+      "users"
+    ],
+    "salary": [
+      "employees"
+    ],
+    "updated_at": [
+      "users",
+      "employees"
+    ]
+  },
+  "relationships": [
+    {
+      "from_": "employees.aadhaar_id",
+      "to": "users.aadhaar_id",
+      "type": "many_to_one"
+    }
+  ],
+  "tables": {
+    "employees": {
+      "columns": [
+        "aadhaar_id",
+        "salary",
+        "designation",
+        "department",
+        "date_of_joining",
+        "employment_type",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    "users": {
+      "columns": [
+        "aadhaar_id",
+        "pan",
+        "full_name",
+        "gender",
+        "date_of_birth",
+        "address",
+        "phone_number",
+        "email",
+        "created_at",
+        "updated_at"
+      ]
+    }
+  }
+}

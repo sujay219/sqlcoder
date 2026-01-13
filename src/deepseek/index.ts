@@ -2,7 +2,7 @@
  * Public exports for DeepSeek adapter
  */
 
-export { buildDeepSeekCanonicalPrompt } from './prompt';
+export { buildAiCanonicalPrompt as buildDeepSeekCanonicalPrompt } from './prompt';
 export {
 	generateCanonicalFromNL
 } from './generator';

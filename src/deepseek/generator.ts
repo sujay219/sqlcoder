@@ -3,7 +3,7 @@
  */
 
 import { type CanonicalQuery } from '../types';
-import { buildDeepSeekCanonicalPrompt } from './prompt';
+import { buildAiCanonicalPrompt } from './prompt';
 import { safeParseJSON } from './parser';
 import { buildCorrectivePrompt } from './corrective';
 import { DeepSeekAdapterError, GenerateCanonicalParams } from './ds_types';
@@ -31,7 +31,7 @@ export async function generateCanonicalFromNL(
   } = params;
 
   let lastError: string = '';
-  let currentPrompt = buildDeepSeekCanonicalPrompt(question, schemaSummary);
+  let currentPrompt = buildAiCanonicalPrompt(question, schemaSummary);
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
@@ -71,7 +71,7 @@ export async function generateCanonicalFromNL(
 
       // Build corrective prompt for next attempt
       currentPrompt = buildCorrectivePrompt(
-        buildDeepSeekCanonicalPrompt(question, schemaSummary),
+        buildAiCanonicalPrompt(question, schemaSummary),
         lastError,
         attempt + 1
       );

@@ -60,6 +60,7 @@ def _extract_sql(generated_text: str, original_prompt: str) -> str:
         except Exception:
             pass
 
+    print("Extracted SQL query:", sql_query, "<<<")
     return sql_query
 
 
@@ -75,12 +76,13 @@ def generate_results(full_prompt: str, max_new_tokens: int = 800, temperature: f
             **inputs,
             max_new_tokens=max_new_tokens,
             temperature=temperature,
-            do_sample=False,
+            do_sample=True,  # Changed from False
             pad_token_id=tokenizer.eos_token_id,
             num_beams=1,
         )
 
     generated_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
+    print("Full generated text:", generated_text, "<<gentext<")
     return _extract_sql(generated_text, full_prompt)
 
 
@@ -102,14 +104,14 @@ app.add_middleware(
 
 @app.get("/schema/summary")
 def schema_summary():
-    schema_path = os.path.join(os.path.dirname(__file__), "schema.sql")
+    schema_path = os.path.join(os.path.dirname(__file__), "schema_knowledge.json")
     if not os.path.exists(schema_path):
-        raise HTTPException(status_code=404, detail="schema.sql not found")
+        raise HTTPException(status_code=404, detail="schema_knowledge.json not found")
     try:
         with open(schema_path, "r", encoding="utf-8") as f:
             content = f.read()
     except Exception:
-        raise HTTPException(status_code=500, detail="Failed to read schema.sql")
+        raise HTTPException(status_code=500, detail="Failed to read schema_knowledge.json")
     return {"schema": content}
 
 
@@ -119,8 +121,9 @@ def prompt_endpoint(body: PromptRequest):
     if not prompt:
         raise HTTPException(status_code=400, detail="Prompt must be a non-empty string")
     try:
+        print("Received prompt:", prompt, "<<prompt<")
         result = generate_results(prompt)
-        print("Generated result:", result)
+        print("Generated result from LLM", result, "<<LLM response<")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     return {"result": result}
